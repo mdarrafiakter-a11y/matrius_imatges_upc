@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudi de Matrius i Imatges — Quim Gregori i MD Arrafiu Hossen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .card-surface {
+            background-color: #ffffff;
+            border: 1px solid #bfdbfe;
+            box-shadow: 0 4px 16px -4px rgba(29, 78, 216, 0.08);
+        }
+        .card-soft-blue {
+            background-color: #f8fbff;
+            border: 1px solid #dbeafe;
+        }
+        .tab-active {
+            background-color: #1d4ed8;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+        }
+        .tab-inactive {
+            background-color: #eff6ff;
+            color: #1e3a8a;
+            border: 1px solid #bfdbfe;
+        }
+        .tab-inactive:hover {
+            background-color: #dbeafe;
+        }
+        .matrix-scroll::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .matrix-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .matrix-scroll::-webkit-scrollbar-thumb {
+            background: #93c5fd;
+            border-radius: 9999px;
+        }
+        .matrix-scroll::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+        .canvas-pixelated {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        .canvas-smooth {
+            image-rendering: auto;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-white text-slate-900">
+
+    <!-- Capçalera blanca amb detalls blaus i noms dels autors -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-blue-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200 mb-2">
+                        <span>Àlgebra Lineal i Tractament d'Imatges (0–255)</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900">
+                        Matrius i Imatges en Blanc i Negre
+                    </h1>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Aplicació interactiva amb suport per a alta resolució, instruccions i explicació de cada pas.
+                    </p>
+                </div>
+
+                <!-- Targeta amb els noms dels autors -->
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 sm:px-5 shrink-0">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700">
+                        Autors del treball
+                    </div>
+                    <div class="text-sm sm:text-base font-bold text-slate-900 mt-0.5">
+                        Quim Gregori <span class="text-blue-600 font-semibold mx-1">·</span> MD Arrafiu Hossen
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de navegació per pestanyes -->
+            <nav class="flex flex-wrap gap-2 sm:gap-3 mt-4 pt-3 border-t border-blue-100" aria-label="Seccions principals">
+                <button id="tab-btn-1" onclick="switchTab(1)" class="tab-active px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+                    1. Imatge → Matriu (0–255)
+                </button>
+                <button id="tab-btn-2" onclick="switchTab(2)" class="tab-inactive px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+                    2. Operacions amb Matrius
+                </button>
+                <button id="tab-btn-3" onclick="switchTab(3)" class="tab-inactive px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+                    3. Matriu → Imatge
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contingut principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Instruccions generals per al professor i l'exposició -->
+        <section class="card-soft-blue rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-blue-950">
+                        Instruccions generals i com funciona aquesta web
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                        Cada píxel en escala de grisos es representa amb un enter entre <strong class="text-blue-900">0</strong> (negre) i <strong class="text-blue-900">255</strong> (blanc).
+                    </p>
+                </div>
+                <!-- Escala visual 0-255 -->
+                <div class="w-full md:w-72">
+                    <div class="flex justify-between text-[11px] font-mono-code font-semibold text-slate-600 mb-1">
+                        <span>0 (Negre)</span>
+                        <span>128 (Gris)</span>
+                        <span>255 (Blanc)</span>
+                    </div>
+                    <div class="h-3.5 w-full rounded-full border border-blue-300" style="background: linear-gradient(90deg, #000000 0%, #808080 50%, #ffffff 100%);"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <div class="bg-white border border-blue-200 rounded-xl p-3.5">
+                    <div class="font-bold text-blue-900 mb-1">Pas 1 · Imatge a Matriu</div>
+                    <p class="text-slate-600 leading-relaxed">
+                        Puja qualsevol foto (fins a <strong>512×512 px</strong>) o tria un exemple. La web aplica <span class="font-mono-code text-blue-800">0,299·R + 0,587·G + 0,114·B</span> i genera la matriu numèrica completa.
+                    </p>
+                </div>
+                <div class="bg-white border border-blue-200 rounded-xl p-3.5">
+                    <div class="font-bold text-blue-900 mb-1">Pas 2 · Operacions i Foto B</div>
+                    <p class="text-slate-600 leading-relaxed">
+                        Aplica sumes, restes, escalars, producte, identitat, transposada o inversa. Pots escriure la Matriu B o pujar una <strong>Foto B</strong> amb la mateixa resolució.
+                    </p>
+                </div>
+                <div class="bg-white border border-blue-200 rounded-xl p-3.5">
+                    <div class="font-bold text-blue-900 mb-1">Pas 3 · Matriu a Imatge</div>
+                    <p class="text-slate-600 leading-relaxed">
+                        Reconstrueix qualsevol matriu en una imatge en blanc i negre limitant o reescalant els valors dins <span class="font-mono-code text-blue-800">[0, 255]</span>, i descarrega-la en PNG.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Missatge d'estat / avís (sense alert()) -->
+        <div id="status-banner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border transition"></div>
+
+        <!-- ===================================================================== -->
+        <!-- PESTANYA 1: IMATGE A MATRIU (0–255)                                   -->
+        <!-- ===================================================================== -->
+        <section id="tab-1" class="space-y-6">
+            <!-- Instruccions específiques de la Pestanya 1 -->
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700">
+                <strong class="text-blue-950">Què s'ha de fer aquí (Pestanya 1):</strong>
+                1) Puja una imatge (en pujar-la s'ajusta automàticament a una resolució nítida mantenint la proporció, però la pots canviar fins a <strong>512 × 512</strong>). 2) Tria una mida petita (com 8×8) si vols llegir tots els números, o alta (128px, 256px, 512px) si vols veure la foto amb detall. 3) Envia la matriu completa a Operacions com a <strong>Matriu A</strong>.
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Columna esquerra: Carregar imatge i ajustos -->
+                <div class="lg:col-span-5 card-surface rounded-2xl p-5 sm:p-6 space-y-5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-slate-900">1. Carregar Imatge i Resolució</h2>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Fins a 512 px</span>
+                    </div>
+
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        <strong>Com funciona:</strong> Quan puges una foto, es converteix a grisos (0–255) preservant la relació d'aspecte. En resolucions grans (&gt; 32×32), la matriu completa es desa en memòria per operar-hi ràpidament i al quadre es mostra una vista prèvia.
+                    </p>
+
+                    <div>
+                        <label for="image-input-a" class="block text-sm font-semibold text-slate-800 mb-2">
+                            Puja una fotografia (PNG, JPG, WEBP)
+                        </label>
+                        <input id="image-input-a" type="file" accept="image/*" onchange="handleImageUploadA(event)"
+                            class="block w-full text-sm text-slate-700 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-blue-700 file:text-white hover:file:bg-blue-800 border border-blue-200 rounded-xl p-2 bg-blue-50/40 cursor-pointer">
+                        <p id="original-photo-info" class="text-[11px] text-slate-500 mt-1.5 hidden"></p>
+                    </div>
+
+                    <div>
+                        <div class="text-xs font-semibold text-slate-700 mb-2">O prova un exemple ràpid per a la classe:</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="loadPresetImage('gradient')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                                Degradat
+                            </button>
+                            <button onclick="loadPresetImage('cross')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                                Creu / Marc
+                            </button>
+                            <button onclick="loadPresetImage('checker')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                                Escaquer
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Botons ràpids de resolució -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wide text-slate-700">Resolució ràpida</span>
+                            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer select-none">
+                                <input id="keep-aspect-a" type="checkbox" checked onchange="onAspectToggleA()" class="rounded border-blue-300 text-blue-700 focus:ring-blue-500">
+                                <span>Mantenir proporció</span>
+                            </label>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="setResolutionPreset(8)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">8 px (Didàctic)</button>
+                            <button onclick="setResolutionPreset(32)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">32 px</button>
+                            <button onclick="setResolutionPreset(64)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">64 px</button>
+                            <button onclick="setResolutionPreset(128)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">128 px</button>
+                            <button onclick="setResolutionPreset(256)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">256 px</button>
+                            <button onclick="setResolutionPreset(512)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">512 px (Alta)</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="rows-a" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                                Files / Alçada (m)
+                            </label>
+                            <input id="rows-a" type="number" min="2" max="512" value="8" onchange="onManualDimChange('rows')"
+                                class="w-full px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-mono-code text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label for="cols-a" class="block text-xs font-bold uppercase tracking-wide text-slate-700 mb-1.5">
+                                Columnes / Amplada (n)
+                            </label>
+                            <input id="cols-a" type="number" min="2" max="512" value="8" onchange="onManualDimChange('cols')"
+                                class="w-full px-3.5 py-2 rounded-xl border border-blue-200 bg-white text-slate-900 font-mono-code text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- Previsualització en escala de grisos -->
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-2">
+                            <span>Vista en escala de grisos</span>
+                            <span id="dims-label-a" class="font-mono-code text-blue-800">8 × 8</span>
+                        </div>
+                        <div class="bg-slate-50 border border-blue-200 rounded-2xl p-4 flex items-center justify-center min-h-[220px]">
+                            <canvas id="preview-canvas-a" class="max-w-full max-h-72 rounded-lg border border-slate-300 shadow-sm bg-white"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Estadístiques automàtiques de la matriu -->
+                    <div class="grid grid-cols-4 gap-2 text-center pt-1">
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5">
+                            <div class="text-[10px] font-bold uppercase text-blue-700">Mínim</div>
+                            <div id="stat-min-a" class="text-sm font-bold font-mono-code text-slate-900 mt-0.5">0</div>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5">
+                            <div class="text-[10px] font-bold uppercase text-blue-700">Màxim</div>
+                            <div id="stat-max-a" class="text-sm font-bold font-mono-code text-slate-900 mt-0.5">255</div>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5">
+                            <div class="text-[10px] font-bold uppercase text-blue-700">Mitjana</div>
+                            <div id="stat-avg-a" class="text-sm font-bold font-mono-code text-slate-900 mt-0.5">127.5</div>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5">
+                            <div class="text-[10px] font-bold uppercase text-blue-700">Píxels</div>
+                            <div id="stat-count-a" class="text-sm font-bold font-mono-code text-slate-900 mt-0.5">64</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna dreta: Matriu numèrica generada -->
+                <div class="lg:col-span-7 card-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-900">2. Matriu Numèrica Generada (0–255)</h2>
+                                <p id="matrix-a-mode-note" class="text-xs text-slate-600 mt-0.5">
+                                    Cada fila representa una fila de píxels i cada nombre indica la intensitat de gris.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button onclick="copyFullMatrixA()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                                    Copiar Matriu
+                                </button>
+                                <button onclick="downloadMatrixAsTxt(currentMatrixA, 'matriu_A.txt')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                                    Descarregar .txt
+                                </button>
+                                <button onclick="sendMatrixAToOperations()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition cursor-pointer">
+                                    Enviar a Operacions →
+                                </button>
+                            </div>
+                        </div>
+
+                        <textarea id="matrix-output-a" rows="17" readonly
+                            class="w-full matrix-scroll rounded-2xl border border-blue-200 bg-slate-50 p-4 font-mono-code text-xs sm:text-sm text-slate-900 leading-relaxed focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
+                        <strong>Nota teòrica per a l'exposició:</strong> Una imatge de <span class="font-mono-code">256 × 256</span> píxels ja conté <strong>65.536 nombres</strong>. Per això, quan treballem amb resolucions altes (&gt; 32×32), mostrem un fragment del cantó superior esquerre al quadre de text per mantenir la fluïdesa, però <strong>tots els càlculs i còpies utilitzen la matriu completa</strong>.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PESTANYA 2: OPERACIONS AMB MATRIUS                                    -->
+        <!-- ===================================================================== -->
+        <section id="tab-2" class="hidden space-y-6">
+            <!-- Instruccions específiques de la Pestanya 2 -->
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700">
+                <strong class="text-blue-950">Què s'ha de fer aquí (Pestanya 2):</strong>
+                1) Revisa la <strong>Matriu A</strong> (pot venir en alta resolució des de la Pestanya 1 o pots escriure-la manualment). 2) Per a <em>A + B</em>, <em>A − B</em> o <em>A · B</em>, puja una <strong>Foto B</strong> (s'ajusta automàticament a la mida d'A) o escriu la Matriu B. 3) Prem qualsevol operació per veure el resultat numèric, l'explicació i la imatge reconstruïda al moment.
+            </div>
+
+            <!-- Selector ràpid d'operacions -->
+            <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">Triar i Executar Operació</h2>
+                    <span class="text-xs text-slate-600">Fes clic a un botó per seleccionar i calcular a l'instant</span>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="selectAndRun('add')" id="op-btn-add" class="op-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-700 text-white transition cursor-pointer">
+                        Suma (A + B)
+                    </button>
+                    <button onclick="selectAndRun('sub')" id="op-btn-sub" class="op-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+                        Resta (A − B)
+                    </button>
+                    <button onclick="selectAndRun('scalar')" id="op-btn-scalar" class="op-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+                        Escalar (k · A)
+                    </button>
+                    <button onclick="selectAndRun('mul')" id="op-btn-mul" class="op-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+                        Producte (A · B)
+                    </button>
+                    <button onclick="selectAndRun('identity')" id="op-btn-identity" class="op-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+                        Identitat (A · I)
+                    </button>
+                    <button onclick="selectAndRun('transpose')" id="op-btn-transpose" class="op-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+                        Transposada (Aᵗ)
+                    </button>
+                    <button onclick="selectAndRun('inverse')" id="op-btn-inverse" class="op-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+                        Inversa (A⁻¹)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Entrades A, B i escalar k -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Matriu A -->
+                <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Matriu A</h3>
+                            <p id="dims-info-a" class="text-xs font-mono-code text-blue-800">Dimensió: 8 × 8</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="fillSampleMatrixA()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                                Exemple 3×3
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-blue-50/70 border border-blue-200 rounded-xl p-2.5">
+                        <canvas id="preview-op-a" class="w-16 h-16 object-contain rounded-lg border border-slate-300 bg-white shrink-0"></canvas>
+                        <p id="op-a-helper" class="text-xs text-slate-600 leading-relaxed">
+                            <strong>Com s'omple:</strong> Envia una foto en alta resolució des de la Pestanya 1 o escriu una matriu manualment en format <span class="font-mono-code">[[120,200],[40,90]]</span>.
+                        </p>
+                    </div>
+
+                    <textarea id="matrix-input-a" rows="8" oninput="onManualMatrixInputA()"
+                        class="w-full matrix-scroll rounded-2xl border border-blue-200 bg-slate-50 p-3.5 font-mono-code text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <!-- Matriu B + Puja Foto B + Escalar k -->
+                <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Matriu B i Escalar k</h3>
+                            <p id="dims-info-b" class="text-xs font-mono-code text-blue-800">Dimensió B: —</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <label for="image-input-b" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white transition cursor-pointer">
+                                Puja Foto B
+                            </label>
+                            <input id="image-input-b" type="file" accept="image/*" onchange="handleImageUploadB(event)" class="hidden">
+                            <button onclick="fillMatchingMatrixB()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                                Genera B compatible
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-blue-50/70 border border-blue-200 rounded-xl p-2.5">
+                        <div class="sm:col-span-2">
+                            <label for="scalar-k" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Valor escalar <span class="font-mono-code">k</span> (per a <span class="font-mono-code">k · A</span>)
+                            </label>
+                            <input id="scalar-k" type="number" step="0.1" value="1.2" oninput="if (currentOperation === 'scalar') runOperation('scalar')"
+                                class="w-full px-3.5 py-2 rounded-xl border border-blue-200 bg-white font-mono-code text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="flex items-center justify-center">
+                            <canvas id="preview-canvas-b" class="w-16 h-16 object-contain rounded-lg border border-slate-300 bg-white"></canvas>
+                        </div>
+                    </div>
+
+                    <textarea id="matrix-input-b" rows="8" oninput="onManualMatrixInputB()"
+                        placeholder="Exemple: [[10,20],[30,40]] o puja una Foto B"
+                        class="w-full matrix-scroll rounded-2xl border border-blue-200 bg-slate-50 p-3.5 font-mono-code text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+            </div>
+
+            <!-- Resultat numèric, explicació matemàtica i reconstrucció directa a imatge -->
+            <div class="card-surface rounded-2xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Resultat de l'Operació i Vista Directa com a Imatge</h3>
+                        <p id="operation-explanation" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                            Selecciona una operació per veure el càlcul i la imatge resultant.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="copyLastResultMatrix()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                            Copiar Resultat
+                        </button>
+                        <button onclick="useResultAsMatrixA()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                            Fer servir com a Matriu A
+                        </button>
+                        <button onclick="sendResultToTab3()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-700 hover:bg-blue-800 text-white transition cursor-pointer">
+                            Obrir a Matriu → Imatge →
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wide text-slate-700">Matriu Resultant</span>
+                            <span id="result-dims-badge" class="text-xs font-mono-code text-blue-800"></span>
+                        </div>
+                        <textarea id="operation-result-text" rows="12" readonly
+                            class="w-full matrix-scroll rounded-2xl border border-blue-200 bg-slate-50 p-4 font-mono-code text-xs sm:text-sm text-slate-900 focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-blue-50/70 border border-blue-200 rounded-2xl p-4 flex flex-col items-center justify-center space-y-3">
+                        <div class="text-xs font-bold uppercase tracking-wide text-blue-950">
+                            Imatge Reconstruïda (0–255)
+                        </div>
+                        <div class="w-full flex items-center justify-center min-h-[210px] bg-white rounded-xl border border-blue-200 p-3">
+                            <canvas id="operation-result-canvas" class="max-w-full max-h-64 rounded-lg border border-slate-300 shadow-sm"></canvas>
+                        </div>
+                        <p id="operation-visual-note" class="text-xs text-slate-600 text-center">
+                            Els valors fora de [0, 255] es limiten (0 o 255) per dibuixar la imatge.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- PESTANYA 3: MATRIU A IMATGE                                           -->
+        <!-- ===================================================================== -->
+        <section id="tab-3" class="space-y-6 hidden">
+            <!-- Instruccions específiques de la Pestanya 3 -->
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs sm:text-sm text-slate-700">
+                <strong class="text-blue-950">Què s'ha de fer aquí (Pestanya 3):</strong>
+                Escriu o enganxa qualsevol matriu numèrica (o envia-la des de la Pestanya 2 fins i tot en alta resolució) i prem <strong>Generar Imatge</strong>. Pots triar limitar els valors a <span class="font-mono-code">[0, 255]</span> o reescalar-los entre el mínim i el màxim per millorar el contrast, i descarregar el resultat en PNG.
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Entrada de matriu -->
+                <div class="lg:col-span-6 card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-lg font-bold text-slate-900">1. Introduir Matriu</h2>
+                        <button onclick="loadDemoMatrixToImage()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                            Carregar exemple 8×8
+                        </button>
+                    </div>
+
+                    <p id="tab3-mode-note" class="text-xs text-slate-600 leading-relaxed">
+                        <strong>Com funciona:</strong> Llegeix cada fila i columna de la matriu i pinta cada cel·la com un píxel en escala de grisos.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-blue-50 border border-blue-200 rounded-xl p-3">
+                        <label for="scale-mode" class="text-xs font-bold text-blue-950">
+                            Mode de valors:
+                        </label>
+                        <select id="scale-mode" onchange="renderMatrixToImageTab3()"
+                            class="px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs sm:text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="clamp">Limitar directament a [0, 255]</option>
+                            <option value="normalize">Reescalar mín–màx a [0, 255]</option>
+                        </select>
+                    </div>
+
+                    <textarea id="matrix-to-image-input" rows="12" oninput="onManualMatrixInputTab3()"
+                        class="w-full matrix-scroll rounded-2xl border border-blue-200 bg-slate-50 p-4 font-mono-code text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">[[0, 40, 80, 120, 160, 200, 240, 255],
+ [255, 220, 180, 140, 100, 60, 20, 0],
+ [0, 0, 255, 255, 255, 255, 0, 0],
+ [0, 0, 255, 128, 128, 255, 0, 0],
+ [0, 0, 255, 128, 128, 255, 0, 0],
+ [0, 0, 255, 255, 255, 255, 0, 0],
+ [20, 60, 100, 140, 180, 220, 240, 255],
+ [255, 200, 150, 100, 50, 25, 10, 0]]</textarea>
+
+                    <button onclick="renderMatrixToImageTab3()" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition cursor-pointer">
+                        Generar Imatge
+                    </button>
+                </div>
+
+                <!-- Sortida visual -->
+                <div class="lg:col-span-6 card-surface rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center space-y-4">
+                    <div class="text-center">
+                        <h2 class="text-lg font-bold text-slate-900">2. Imatge Generada</h2>
+                        <p id="tab3-dims-label" class="text-xs font-mono-code text-blue-800 mt-1">Dimensió: 8 × 8</p>
+                    </div>
+
+                    <div class="bg-slate-50 border border-blue-200 rounded-2xl p-6 flex items-center justify-center w-full min-h-[280px]">
+                        <canvas id="output-canvas-3" class="max-w-full max-h-80 rounded-xl border border-slate-300 bg-white shadow-sm"></canvas>
+                    </div>
+
+                    <button onclick="downloadCanvasAsPng('output-canvas-3', 'imatge_reconstruida.png')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition cursor-pointer">
+                        Descarregar Imatge (.png)
+                    </button>
+
+                    <p class="text-xs text-slate-600 text-center max-w-md">
+                        Aquest pas demostra el camí invers de la visió per ordinador: qualsevol matriu numèrica es pot interpretar visualment com una imatge en blanc i negre.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Peu de pàgina -->
+    <footer class="border-t border-blue-100 bg-white mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-600">
+            <div>
+                <strong class="text-slate-900">Matrius i Imatges en Blanc i Negre</strong> · Quim Gregori i MD Arrafiu Hossen
+            </div>
+            <div>
+                Escala de grisos de 8 bits (0 = negre, 255 = blanc) · Resolució fins a 512 × 512 px
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Constants de rendiment per suportar alta resolució sense travar el navegador
+        const MAX_DIM = 512;
+        const TEXT_FULL_LIMIT = 32;      // Fins a 32x32 es mostra i edita la matriu sencera al textarea
+        const PREVIEW_SLICE = 16;        // Fragment mostrat quan la matriu és gran
+        const MAX_MUL_DIM = 160;         // Límit segur per al producte O(n^3)
+        const MAX_INV_DIM = 100;         // Límit segur per a la inversa Gauss-Jordan O(n^3)
+
+        // Estat global en memòria (guarda sempre les matrius completes en alta resolució)
+        let currentMatrixA = [];
+        let opMatrixA = [];
+        let opMatrixB = [];
+        let lastResultMatrix = null;
+        let tab3Matrix = null;
+
+        let opAModeHighRes = false;
+        let opBModeHighRes = false;
+        let tab3ModeHighRes = false;
+
+        let currentOperation = 'add';
+        let loadedImgA = null;
+        let currentPresetA = 'gradient';
+
+        // Mostra un missatge d'estat net dins la pàgina (sense alert())
+        function showBanner(message, type = 'info') {
+            const banner = document.getElementById('status-banner');
+            banner.classList.remove(
+                'hidden', 'bg-blue-50', 'text-blue-900', 'border-blue-300',
+                'bg-red-50', 'text-red-900', 'border-red-300',
+                'bg-emerald-50', 'text-emerald-900', 'border-emerald-300'
+            );
+
+            if (type === 'error') {
+                banner.classList.add('bg-red-50', 'text-red-900', 'border-red-300');
+            } else if (type === 'success') {
+                banner.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+            } else {
+                banner.classList.add('bg-blue-50', 'text-blue-900', 'border-blue-300');
+            }
+
+            banner.textContent = message;
+        }
+
+        // Canvia entre les 3 pestanyes principals
+        function switchTab(tabNumber) {
+            [1, 2, 3].forEach((n) => {
+                const section = document.getElementById(`tab-${n}`);
+                const btn = document.getElementById(`tab-btn-${n}`);
+                if (n === tabNumber) {
+                    section.classList.remove('hidden');
+                    btn.className = 'tab-active px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'tab-inactive px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer';
+                }
+            });
+
+            if (tabNumber === 2) {
+                updateDimsBadges();
+                runOperation(currentOperation);
+            } else if (tabNumber === 3) {
+                renderMatrixToImageTab3();
+            }
+        }
+
+        // Limita un nombre dins [0, 255] i l'arrodoneix a enter
+        function clampByte(val) {
+            if (!Number.isFinite(val)) return 0;
+            return Math.max(0, Math.min(255, Math.round(val)));
+        }
+
+        // Comprova si una matriu supera el límit per mostrar-se sencera al textarea
+        function isLargeMatrix(matrix) {
+            if (!Array.isArray(matrix) || matrix.length === 0) return false;
+            return matrix.length > TEXT_FULL_LIMIT || matrix[0].length > TEXT_FULL_LIMIT;
+        }
+
+        // Formata una matriu completa com a text JSON llegible
+        function formatMatrixFull(matrix) {
+            if (!Array.isArray(matrix) || matrix.length === 0) return '[]';
+            const rowsStr = matrix.map((row) => '  [' + row.map((v) => String(v)).join(', ') + ']');
+            return '[\n' + rowsStr.join(',\n') + '\n]';
+        }
+
+        // Formata una matriu per mostrar-la al textarea (completa si és petita, vista prèvia si és d'alta resolució)
+        function formatMatrixForDisplay(matrix) {
+            if (!Array.isArray(matrix) || matrix.length === 0) return '[]';
+            if (!isLargeMatrix(matrix)) {
+                return formatMatrixFull(matrix);
+            }
+            const totalR = matrix.length;
+            const totalC = matrix[0].length;
+            const showR = Math.min(PREVIEW_SLICE, totalR);
+            const showC = Math.min(PREVIEW_SLICE, totalC);
+
+            const lines = [];
+            lines.push(`// Matriu completa d'alta resolució en memòria: ${totalR} files × ${totalC} columnes (${(totalR * totalC).toLocaleString('ca-ES')} píxels)`);
+            lines.push(`// Mostrant vista prèvia del cantó superior esquerre (${showR} × ${showC}). Totes les operacions usen la matriu sencera.`);
+            lines.push('[');
+            for (let r = 0; r < showR; r++) {
+                const slice = matrix[r].slice(0, showC).join(', ');
+                const suffix = totalC > showC ? ', ...' : '';
+                lines.push(`  [${slice}${suffix}]${r < showR - 1 ? ',' : ''}`);
+            }
+            if (totalR > showR) {
+                lines.push(`  ... (${totalR - showR} files més)`);
+            }
+            lines.push(']');
+            return lines.join('\n');
+        }
+
+        // Analitza un text en format [[...],[...]] i valida que sigui una matriu rectangular de nombres
+        function parseMatrixText(text) {
+            const cleaned = text.trim();
+            if (!cleaned) {
+                throw new Error('La matriu està buida.');
+            }
+            const parsed = JSON.parse(cleaned);
+            if (!Array.isArray(parsed) || parsed.length === 0 || !Array.isArray(parsed[0]) || parsed[0].length === 0) {
+                throw new Error('Cal escriure una matriu bidimensional vàlida, per exemple [[10,20],[30,40]].');
+            }
+            const cols = parsed[0].length;
+            for (let r = 0; r < parsed.length; r++) {
+                if (!Array.isArray(parsed[r]) || parsed[r].length !== cols) {
+                    throw new Error(`La fila ${r + 1} no té el mateix nombre de columnes que la resta.`);
+                }
+                for (let c = 0; c < cols; c++) {
+                    const num = Number(parsed[r][c]);
+                    if (!Number.isFinite(num)) {
+                        throw new Error(`L'element a la fila ${r + 1}, columna ${c + 1} no és un nombre vàlid.`);
+                    }
+                    parsed[r][c] = num;
+                }
+            }
+            return parsed;
+        }
+
+        // Còpia segura al porta-retalls (funciona també dins iframes)
+        function copyStringToClipboard(text, successMsg) {
+            try {
+                const helper = document.createElement('textarea');
+                helper.value = text;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.left = '-9999px';
+                document.body.appendChild(helper);
+                helper.select();
+                document.execCommand('copy');
+                document.body.removeChild(helper);
+                showBanner(successMsg, 'success');
+            } catch (err) {
+                showBanner('No s’ha pogut copiar automàticament al porta-retalls.', 'error');
+            }
+        }
+
+        // Descarrega la matriu completa com a fitxer .txt
+        function downloadMatrixAsTxt(matrix, filename) {
+            if (!Array.isArray(matrix) || matrix.length === 0) {
+                showBanner('No hi ha cap matriu per descarregar.', 'error');
+                return;
+            }
+            const blob = new Blob([formatMatrixFull(matrix)], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showBanner(`Fitxer "${filename}" descarregat amb la matriu completa (${matrix.length} × ${matrix[0].length}).`, 'success');
+        }
+
+        // Descarrega un canvas com a imatge PNG
+        function downloadCanvasAsPng(canvasId, filename) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas || canvas.width === 0 || canvas.height === 0) {
+                showBanner('No hi ha cap imatge generada per descarregar.', 'error');
+                return;
+            }
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showBanner(`Imatge "${filename}" descarregada (${canvas.width} × ${canvas.height} px).`, 'success');
+        }
+
+        // Genera una imatge d'exemple dins d'un canvas
+        function drawPresetToCanvas(canvas, presetName, rows, cols) {
+            canvas.width = cols;
+            canvas.height = rows;
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(cols, rows);
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    let val = 128;
+                    const u = cols > 1 ? c / (cols - 1) : 0;
+                    const v = rows > 1 ? r / (rows - 1) : 0;
+
+                    if (presetName === 'gradient') {
+                        val = Math.round(((u + v) / 2) * 255);
+                    } else if (presetName === 'cross') {
+                        const midR = Math.floor(rows / 2);
+                        const midC = Math.floor(cols / 2);
+                        const thickness = Math.max(1, Math.floor(Math.min(rows, cols) / 14));
+                        const isBorder = r < thickness || r >= rows - thickness || c < thickness || c >= cols - thickness;
+                        const isCross = Math.abs(r - midR) < thickness || Math.abs(c - midC) < thickness;
+                        val = isBorder || isCross ? 245 : 35;
+                    } else if (presetName === 'checker') {
+                        const tile = Math.max(1, Math.floor(Math.min(rows, cols) / 8));
+                        val = (Math.floor(r / tile) + Math.floor(c / tile)) % 2 === 0 ? 235 : 25;
+                    }
+
+                    const idx = (r * cols + c) * 4;
+                    imgData.data[idx] = val;
+                    imgData.data[idx + 1] = val;
+                    imgData.data[idx + 2] = val;
+                    imgData.data[idx + 3] = 255;
+                }
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+            return imgData.data;
+        }
+
+        // Converteix una imatge o exemple a matriu en escala de grisos (0-255)
+        function extractGrayscaleMatrix(rows, cols, imageObj, presetName) {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = cols;
+            tempCanvas.height = rows;
+            const ctx = tempCanvas.getContext('2d');
+
+            if (imageObj) {
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(imageObj, 0, 0, cols, rows);
+                const data = ctx.getImageData(0, 0, cols, rows).data;
+                const matrix = new Array(rows);
+                for (let r = 0; r < rows; r++) {
+                    const row = new Array(cols);
+                    for (let c = 0; c < cols; c++) {
+                        const idx = (r * cols + c) * 4;
+                        const red = data[idx];
+                        const green = data[idx + 1];
+                        const blue = data[idx + 2];
+                        // Fórmula de luminància perceptual
+                        row[c] = clampByte(0.299 * red + 0.587 * green + 0.114 * blue);
+                    }
+                    matrix[r] = row;
+                }
+                return matrix;
+            } else {
+                const data = drawPresetToCanvas(tempCanvas, presetName, rows, cols);
+                const matrix = new Array(rows);
+                for (let r = 0; r < rows; r++) {
+                    const row = new Array(cols);
+                    for (let c = 0; c < cols; c++) {
+                        const idx = (r * cols + c) * 4;
+                        row[c] = clampByte(data[idx]);
+                    }
+                    matrix[r] = row;
+                }
+                return matrix;
+            }
+        }
+
+        // Dibuixa una matriu en un canvas mantenint proporcions i nitidesa adaptada a la resolució
+        function paintMatrixToCanvas(canvas, matrix, mode = 'clamp', displayMaxSize = 260) {
+            if (!canvas || !Array.isArray(matrix) || matrix.length === 0 || !Array.isArray(matrix[0]) || matrix[0].length === 0) {
+                return;
+            }
+            const rows = matrix.length;
+            const cols = matrix[0].length;
+            canvas.width = cols;
+            canvas.height = rows;
+
+            // Estil visual: pixelat en matrius petites perquè es vegin els píxels, suau en alta resolució
+            if (Math.max(rows, cols) <= 48) {
+                canvas.classList.add('canvas-pixelated');
+                canvas.classList.remove('canvas-smooth');
+            } else {
+                canvas.classList.add('canvas-smooth');
+                canvas.classList.remove('canvas-pixelated');
+            }
+
+            // Ajusta la mida visual del canvas respectant l'aspect ratio (sense deformar la foto)
+            if (displayMaxSize > 0) {
+                const aspect = cols / rows;
+                let w, h;
+                if (aspect >= 1) {
+                    w = displayMaxSize;
+                    h = Math.max(40, Math.round(displayMaxSize / aspect));
+                } else {
+                    h = displayMaxSize;
+                    w = Math.max(40, Math.round(displayMaxSize * aspect));
+                }
+                canvas.style.width = `${w}px`;
+                canvas.style.height = `${h}px`;
+            }
+
+            const ctx = canvas.getContext('2d');
+            const imgData = ctx.createImageData(cols, rows);
+
+            let minVal = Infinity;
+            let maxVal = -Infinity;
+            if (mode === 'normalize') {
+                for (let r = 0; r < rows; r++) {
+                    const row = matrix[r];
+                    for (let c = 0; c < cols; c++) {
+                        const v = Number(row[c]);
+                        if (Number.isFinite(v)) {
+                            if (v < minVal) minVal = v;
+                            if (v > maxVal) maxVal = v;
+                        }
+                    }
+                }
+            }
+
+            const range = maxVal - minVal;
+            for (let r = 0; r < rows; r++) {
+                const row = matrix[r];
+                for (let c = 0; c < cols; c++) {
+                    const raw = Number(row[c]);
+                    let gray = 0;
+                    if (mode === 'normalize') {
+                        gray = range === 0 ? clampByte(raw) : clampByte(((raw - minVal) / range) * 255);
+                    } else {
+                        gray = clampByte(raw);
+                    }
+
+                    const idx = (r * cols + c) * 4;
+                    imgData.data[idx] = gray;
+                    imgData.data[idx + 1] = gray;
+                    imgData.data[idx + 2] = gray;
+                    imgData.data[idx + 3] = 255;
+                }
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        // Calcula les dimensions mantenint la proporció de la foto pujada
+        function computeAspectDimensions(targetLongEdge) {
+            const clamped = Math.max(2, Math.min(MAX_DIM, targetLongEdge));
+            const keepAspect = document.getElementById('keep-aspect-a').checked;
+
+            if (!loadedImgA || !keepAspect) {
+                return { rows: clamped, cols: clamped };
+            }
+
+            const natW = loadedImgA.naturalWidth || loadedImgA.width;
+            const natH = loadedImgA.naturalHeight || loadedImgA.height;
+            const cappedMax = Math.min(clamped, Math.max(natW, natH));
+
+            if (natW >= natH) {
+                const cols = Math.max(2, Math.min(MAX_DIM, cappedMax));
+                const rows = Math.max(2, Math.min(MAX_DIM, Math.round((natH / natW) * cols)));
+                return { rows, cols };
+            } else {
+                const rows = Math.max(2, Math.min(MAX_DIM, cappedMax));
+                const cols = Math.max(2, Math.min(MAX_DIM, Math.round((natW / natH) * rows)));
+                return { rows, cols };
+            }
+        }
+
+        // Botons ràpids de resolució a la Pestanya 1
+        function setResolutionPreset(longEdge) {
+            const { rows, cols } = computeAspectDimensions(longEdge);
+            document.getElementById('rows-a').value = rows;
+            document.getElementById('cols-a').value = cols;
+            reprocessImageA();
+            showBanner(`Resolució ajustada a ${rows} files × ${cols} columnes.`, 'info');
+        }
+
+        // Quan l'usuari canvia manualment files o columnes
+        function onManualDimChange(changedField) {
+            const rowsInput = document.getElementById('rows-a');
+            const colsInput = document.getElementById('cols-a');
+            const keepAspect = document.getElementById('keep-aspect-a').checked;
+
+            let rows = Math.max(2, Math.min(MAX_DIM, parseInt(rowsInput.value, 10) || 8));
+            let cols = Math.max(2, Math.min(MAX_DIM, parseInt(colsInput.value, 10) || 8));
+
+            if (loadedImgA && keepAspect) {
+                const ratio = (loadedImgA.naturalWidth || loadedImgA.width) / (loadedImgA.naturalHeight || loadedImgA.height);
+                if (changedField === 'rows') {
+                    cols = Math.max(2, Math.min(MAX_DIM, Math.round(rows * ratio)));
+                } else {
+                    rows = Math.max(2, Math.min(MAX_DIM, Math.round(cols / ratio)));
+                }
+            }
+
+            rowsInput.value = rows;
+            colsInput.value = cols;
+            reprocessImageA();
+        }
+
+        function onAspectToggleA() {
+            if (loadedImgA && document.getElementById('keep-aspect-a').checked) {
+                const currentLong = Math.max(
+                    parseInt(document.getElementById('rows-a').value, 10) || 128,
+                    parseInt(document.getElementById('cols-a').value, 10) || 128
+                );
+                const { rows, cols } = computeAspectDimensions(currentLong);
+                document.getElementById('rows-a').value = rows;
+                document.getElementById('cols-a').value = cols;
+                reprocessImageA();
+            }
+        }
+
+        // Actualitza les estadístiques de la Pestanya 1
+        function updateStatsA(matrix) {
+            let minV = 255;
+            let maxV = 0;
+            let sum = 0;
+            let count = 0;
+
+            for (let r = 0; r < matrix.length; r++) {
+                const row = matrix[r];
+                for (let c = 0; c < row.length; c++) {
+                    const val = row[c];
+                    if (val < minV) minV = val;
+                    if (val > maxV) maxV = val;
+                    sum += val;
+                    count++;
+                }
+            }
+
+            document.getElementById('stat-min-a').textContent = count ? String(minV) : '0';
+            document.getElementById('stat-max-a').textContent = count ? String(maxV) : '0';
+            document.getElementById('stat-avg-a').textContent = count ? (sum / count).toFixed(1) : '0.0';
+            document.getElementById('stat-count-a').textContent = count.toLocaleString('ca-ES');
+        }
+
+        // Processa la imatge o exemple de la Pestanya 1
+        function reprocessImageA() {
+            const rowsInput = document.getElementById('rows-a');
+            const colsInput = document.getElementById('cols-a');
+            const rows = Math.max(2, Math.min(MAX_DIM, parseInt(rowsInput.value, 10) || 8));
+            const cols = Math.max(2, Math.min(MAX_DIM, parseInt(colsInput.value, 10) || 8));
+            rowsInput.value = rows;
+            colsInput.value = cols;
+
+            document.getElementById('dims-label-a').textContent = `${rows} × ${cols} px`;
+
+            currentMatrixA = extractGrayscaleMatrix(rows, cols, loadedImgA, currentPresetA);
+            document.getElementById('matrix-output-a').value = formatMatrixForDisplay(currentMatrixA);
+
+            const modeNote = document.getElementById('matrix-a-mode-note');
+            if (isLargeMatrix(currentMatrixA)) {
+                modeNote.textContent = `Alta resolució activa (${rows} × ${cols}): es mostra un fragment al quadre de text, però la matriu completa està carregada.`;
+            } else {
+                modeNote.textContent = 'Cada fila representa una fila de píxels i cada nombre indica la intensitat de gris (0–255).';
+            }
+
+            const previewCanvas = document.getElementById('preview-canvas-a');
+            paintMatrixToCanvas(previewCanvas, currentMatrixA, 'clamp', 250);
+            updateStatsA(currentMatrixA);
+        }
+
+        // Puja de fitxer per a la imatge principal (Pestanya 1)
+        function handleImageUploadA(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    loadedImgA = img;
+                    const natW = img.naturalWidth || img.width;
+                    const natH = img.naturalHeight || img.height;
+
+                    const infoEl = document.getElementById('original-photo-info');
+                    infoEl.textContent = `Imatge original: ${natW} × ${natH} px`;
+                    infoEl.classList.remove('hidden');
+
+                    // Si encara estava en el valor petit per defecte (8x8), pugem automàticament a 160 px per veure-la nítida!
+                    const curRows = parseInt(document.getElementById('rows-a').value, 10) || 8;
+                    const curCols = parseInt(document.getElementById('cols-a').value, 10) || 8;
+                    const targetLong = Math.max(curRows, curCols) <= 16 ? Math.min(160, Math.max(natW, natH)) : Math.max(curRows, curCols);
+
+                    const { rows, cols } = computeAspectDimensions(targetLong);
+                    document.getElementById('rows-a').value = rows;
+                    document.getElementById('cols-a').value = cols;
+
+                    reprocessImageA();
+                    showBanner(`Imatge "${file.name}" carregada a ${rows} × ${cols} px (pots apujar-la fins a 512 px amb els botons de resolució).`, 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Carrega un exemple predefinit a la Pestanya 1
+        function loadPresetImage(presetName) {
+            loadedImgA = null;
+            currentPresetA = presetName;
+            document.getElementById('image-input-a').value = '';
+            document.getElementById('original-photo-info').classList.add('hidden');
+            reprocessImageA();
+            showBanner(`Exemple "${presetName}" carregat correctament.`, 'info');
+        }
+
+        // Copia la matriu A completa
+        function copyFullMatrixA() {
+            copyStringToClipboard(
+                formatMatrixFull(currentMatrixA),
+                `Matriu A completa (${currentMatrixA.length} × ${currentMatrixA[0].length}) copiada al porta-retalls.`
+            );
+        }
+
+        // Carrega una matriu a l'estat i textarea de la Matriu A de la Pestanya 2
+        function setOpMatrixA(matrix) {
+            opMatrixA = matrix;
+            opAModeHighRes = isLargeMatrix(matrix);
+            const textarea = document.getElementById('matrix-input-a');
+            textarea.value = formatMatrixForDisplay(matrix);
+            textarea.readOnly = opAModeHighRes;
+
+            const helper = document.getElementById('op-a-helper');
+            if (opAModeHighRes) {
+                helper.innerHTML = `<strong>Mode alta resolució (${matrix.length} × ${matrix[0].length}):</strong> Tots els píxels estan en memòria. Pots fer operacions directament o prémer <em>Exemple 3×3</em> per editar números a mà.`;
+            } else {
+                helper.innerHTML = `<strong>Com s'omple:</strong> Envia una foto des de la Pestanya 1 o edita directament els números en format <span class="font-mono-code">[[120,200],[40,90]]</span>.`;
+            }
+
+            paintMatrixToCanvas(document.getElementById('preview-op-a'), matrix, 'clamp', 64);
+            updateDimsBadges();
+        }
+
+        // Carrega una matriu a l'estat i textarea de la Matriu B de la Pestanya 2
+        function setOpMatrixB(matrix) {
+            opMatrixB = matrix;
+            opBModeHighRes = isLargeMatrix(matrix);
+            const textarea = document.getElementById('matrix-input-b');
+            textarea.value = formatMatrixForDisplay(matrix);
+            textarea.readOnly = opBModeHighRes;
+            paintMatrixToCanvas(document.getElementById('preview-canvas-b'), matrix, 'clamp', 64);
+            updateDimsBadges();
+        }
+
+        // Envia la matriu generada a la Pestanya 2 com a Matriu A
+        function sendMatrixAToOperations() {
+            reprocessImageA();
+            setOpMatrixA(currentMatrixA.map((row) => row.slice()));
+
+            // Si B no coincideix en mida, en generem una de compatible automàticament perquè Suma/Resta funcionin al moment
+            if (!Array.isArray(opMatrixB) || opMatrixB.length !== opMatrixA.length || opMatrixB[0].length !== opMatrixA[0].length) {
+                fillMatchingMatrixB(true);
+            }
+
+            switchTab(2);
+            showBanner(`Matriu A (${opMatrixA.length} × ${opMatrixA[0].length}) enviada a la secció d’Operacions.`, 'success');
+        }
+
+        // Quan l'usuari edita manualment el textarea de Matriu A
+        function onManualMatrixInputA() {
+            if (opAModeHighRes) return;
+            try {
+                const parsed = parseMatrixText(document.getElementById('matrix-input-a').value);
+                opMatrixA = parsed;
+                paintMatrixToCanvas(document.getElementById('preview-op-a'), parsed, 'clamp', 64);
+            } catch {
+                // Es mostra l'estat a updateDimsBadges
+            }
+            updateDimsBadges();
+        }
+
+        // Quan l'usuari edita manualment el textarea de Matriu B
+        function onManualMatrixInputB() {
+            if (opBModeHighRes) return;
+            try {
+                const parsed = parseMatrixText(document.getElementById('matrix-input-b').value);
+                opMatrixB = parsed;
+                paintMatrixToCanvas(document.getElementById('preview-canvas-b'), parsed, 'clamp', 64);
+            } catch {
+                // Es mostra l'estat a updateDimsBadges
+            }
+            updateDimsBadges();
+        }
+
+        // Obté la Matriu A activa (en memòria si és alta resolució, o del textarea si és manual)
+        function getActiveMatrixA() {
+            if (opAModeHighRes && Array.isArray(opMatrixA) && opMatrixA.length > 0) {
+                return opMatrixA;
+            }
+            return parseMatrixText(document.getElementById('matrix-input-a').value);
+        }
+
+        // Obté la Matriu B activa (en memòria si és alta resolució, o del textarea si és manual)
+        function getActiveMatrixB() {
+            if (opBModeHighRes && Array.isArray(opMatrixB) && opMatrixB.length > 0) {
+                return opMatrixB;
+            }
+            return parseMatrixText(document.getElementById('matrix-input-b').value);
+        }
+
+        // Actualitza les etiquetes de dimensions a la Pestanya 2
+        function updateDimsBadges() {
+            try {
+                const a = getActiveMatrixA();
+                document.getElementById('dims-info-a').textContent = `Dimensió: ${a.length} × ${a[0].length}`;
+            } catch {
+                document.getElementById('dims-info-a').textContent = 'Dimensió: no vàlida';
+            }
+
+            try {
+                const b = getActiveMatrixB();
+                document.getElementById('dims-info-b').textContent = `Dimensió B: ${b.length} × ${b[0].length}`;
+            } catch {
+                document.getElementById('dims-info-b').textContent = 'Dimensió B: no definida';
+            }
+        }
+
+        // Omple una matriu d'exemple 3x3 editable per a A
+        function fillSampleMatrixA() {
+            const sample = [
+                [120, 180, 90],
+                [60, 210, 150],
+                [30, 100, 240]
+            ];
+            setOpMatrixA(sample);
+            fillMatchingMatrixB(true);
+            runOperation(currentOperation);
+            showBanner('S’ha carregat una matriu d’exemple 3 × 3 editable a la Matriu A.', 'info');
+        }
+
+        // Genera una matriu B compatible amb la mida de A (un degradat suau per veure l'efecte visual)
+        function fillMatchingMatrixB(silent = false) {
+            try {
+                const a = getActiveMatrixA();
+                const rows = a.length;
+                const cols = a[0].length;
+                const b = new Array(rows);
+                for (let r = 0; r < rows; r++) {
+                    const row = new Array(cols);
+                    for (let c = 0; c < cols; c++) {
+                        row[c] = Math.round(((c / Math.max(1, cols - 1)) * 90) + ((r / Math.max(1, rows - 1)) * 40));
+                    }
+                    b[r] = row;
+                }
+                setOpMatrixB(b);
+                if (!silent) {
+                    runOperation(currentOperation);
+                    showBanner(`S’ha generat una Matriu B compatible de ${rows} × ${cols}.`, 'success');
+                }
+            } catch (err) {
+                if (!silent) showBanner(err.message, 'error');
+            }
+        }
+
+        // Puja una Foto B i la converteix directament a Matriu B amb la mateixa resolució que A
+        function handleImageUploadB(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            let targetRows = 128;
+            let targetCols = 128;
+            try {
+                const a = getActiveMatrixA();
+                targetRows = a.length;
+                targetCols = a[0].length;
+            } catch {
+                targetRows = 128;
+                targetCols = 128;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const matrixB = extractGrayscaleMatrix(targetRows, targetCols, img, null);
+                    setOpMatrixB(matrixB);
+                    runOperation(currentOperation);
+                    showBanner(`Foto B "${file.name}" convertida a Matriu B (${targetRows} × ${targetCols} px).`, 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Calcula el determinant d'una matriu quadrada (eliminació gaussiana)
+        function computeDeterminant(matrix) {
+            const n = matrix.length;
+            const copy = matrix.map((row) => row.slice());
+            let det = 1;
+            let sign = 1;
+
+            for (let col = 0; col < n; col++) {
+                let pivotRow = col;
+                for (let r = col + 1; r < n; r++) {
+                    if (Math.abs(copy[r][col]) > Math.abs(copy[pivotRow][col])) {
+                        pivotRow = r;
+                    }
+                }
+                if (Math.abs(copy[pivotRow][col]) < 1e-9) {
+                    return 0;
+                }
+                if (pivotRow !== col) {
+                    const temp = copy[col];
+                    copy[col] = copy[pivotRow];
+                    copy[pivotRow] = temp;
+                    sign *= -1;
+                }
+                const pivotVal = copy[col][col];
+                det *= pivotVal;
+
+                for (let r = col + 1; r < n; r++) {
+                    const factor = copy[r][col] / pivotVal;
+                    for (let c = col; c < n; c++) {
+                        copy[r][c] -= factor * copy[col][c];
+                    }
+                }
+            }
+
+            return Math.round(det * sign * 1000) / 1000;
+        }
+
+        // Calcula la inversa d'una matriu quadrada amb Gauss-Jordan
+        function computeInverse(matrix) {
+            const n = matrix.length;
+            if (n !== matrix[0].length) {
+                throw new Error('La matriu inversa només existeix per a matrius quadrades (m = n).');
+            }
+            if (n > MAX_INV_DIM) {
+                throw new Error(`Per calcular la inversa (cost O(n³)) amb fluïdesa al navegador, utilitza una matriu quadrada d'un màxim de ${MAX_INV_DIM} × ${MAX_INV_DIM} px (ara és ${n} × ${n}).`);
+            }
+            const det = computeDeterminant(matrix);
+            if (Math.abs(det) < 1e-9) {
+                throw new Error('El determinant és 0: aquesta matriu és singular i no té inversa.');
+            }
+
+            const aug = matrix.map((row, i) => {
+                const idRow = Array.from({ length: n }, (_, j) => (i === j ? 1 : 0));
+                return row.map(Number).concat(idRow);
+            });
+
+            for (let col = 0; col < n; col++) {
+                let pivotRow = col;
+                for (let r = col + 1; r < n; r++) {
+                    if (Math.abs(aug[r][col]) > Math.abs(aug[pivotRow][col])) {
+                        pivotRow = r;
+                    }
+                }
+                const temp = aug[col];
+                aug[col] = aug[pivotRow];
+                aug[pivotRow] = temp;
+
+                const pivot = aug[col][col];
+                for (let j = 0; j < 2 * n; j++) {
+                    aug[col][j] /= pivot;
+                }
+
+                for (let r = 0; r < n; r++) {
+                    if (r !== col) {
+                        const factor = aug[r][col];
+                        for (let j = 0; j < 2 * n; j++) {
+                            aug[r][j] -= factor * aug[col][j];
+                        }
+                    }
+                }
+            }
+
+            return aug.map((row) => row.slice(n).map((v) => Math.round(v * 100) / 100));
+        }
+
+        // Marca visualment el botó de l'operació seleccionada
+        function highlightOperationButton(op) {
+            const ops = ['add', 'sub', 'scalar', 'mul', 'identity', 'transpose', 'inverse'];
+            ops.forEach((key) => {
+                const btn = document.getElementById(`op-btn-${key}`);
+                if (!btn) return;
+                if (key === op) {
+                    btn.className = 'op-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-700 text-white transition cursor-pointer';
+                } else {
+                    btn.className = 'op-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100 transition cursor-pointer';
+                }
+            });
+        }
+
+        function selectAndRun(op) {
+            currentOperation = op;
+            highlightOperationButton(op);
+            runOperation(op);
+        }
+
+        // Executa l'operació seleccionada i actualitza el resultat numèric i visual
+        function runOperation(op = currentOperation) {
+            currentOperation = op;
+            highlightOperationButton(op);
+
+            const explanationEl = document.getElementById('operation-explanation');
+            const resultTextEl = document.getElementById('operation-result-text');
+            const resultCanvas = document.getElementById('operation-result-canvas');
+            const dimsBadge = document.getElementById('result-dims-badge');
+
+            try {
+                const A = getActiveMatrixA();
+                const rowsA = A.length;
+                const colsA = A[0].length;
+                let result = null;
+
+                if (op === 'add' || op === 'sub') {
+                    const B = getActiveMatrixB();
+                    if (B.length !== rowsA || B[0].length !== colsA) {
+                        throw new Error(`Per fer ${op === 'add' ? 'la suma' : 'la resta'}, A (${rowsA}×${colsA}) i B (${B.length}×${B[0].length}) han de tenir la mateixa mida.`);
+                    }
+                    result = new Array(rowsA);
+                    for (let r = 0; r < rowsA; r++) {
+                        const row = new Array(colsA);
+                        for (let c = 0; c < colsA; c++) {
+                            row[c] = op === 'add' ? A[r][c] + B[r][c] : A[r][c] - B[r][c];
+                        }
+                        result[r] = row;
+                    }
+                    explanationEl.textContent = op === 'add'
+                        ? `Suma element a element (A + B) de dimensió ${rowsA} × ${colsA}.`
+                        : `Resta element a element (A − B) de dimensió ${rowsA} × ${colsA}, útil per detectar diferències entre dues imatges.`;
+                } else if (op === 'scalar') {
+                    const k = Number(document.getElementById('scalar-k').value);
+                    if (!Number.isFinite(k)) {
+                        throw new Error('Cal indicar un valor numèric vàlid per a l’escalar k.');
+                    }
+                    result = new Array(rowsA);
+                    for (let r = 0; r < rowsA; r++) {
+                        const row = new Array(colsA);
+                        for (let c = 0; c < colsA; c++) {
+                            row[c] = Math.round(A[r][c] * k * 100) / 100;
+                        }
+                        result[r] = row;
+                    }
+                    explanationEl.textContent = `Producte per escalar (${k} · A): cada píxel es multiplica per ${k} (k > 1 aclareix, 0 < k < 1 enfosqueix).`;
+                } else if (op === 'mul') {
+                    const B = getActiveMatrixB();
+                    if (colsA !== B.length) {
+                        throw new Error(`Per multiplicar A (${rowsA}×${colsA}) per B (${B.length}×${B[0].length}), les columnes d'A (${colsA}) han d'igualar les files de B (${B.length}).`);
+                    }
+                    const colsB = B[0].length;
+                    if (rowsA > MAX_MUL_DIM || colsA > MAX_MUL_DIM || colsB > MAX_MUL_DIM) {
+                        throw new Error(`El producte matricial té cost computacional O(n³). Per fer A · B sense congelar el navegador, baixa la resolució a un màxim de ${MAX_MUL_DIM} px.`);
+                    }
+                    result = new Array(rowsA);
+                    for (let r = 0; r < rowsA; r++) {
+                        const row = new Array(colsB);
+                        const rowA = A[r];
+                        for (let c = 0; c < colsB; c++) {
+                            let acc = 0;
+                            for (let t = 0; t < colsA; t++) {
+                                acc += rowA[t] * B[t][c];
+                            }
+                            row[c] = Math.round(acc * 100) / 100;
+                        }
+                        result[r] = row;
+                    }
+                    explanationEl.textContent = `Producte matricial (A · B): dimensió resultant ${rowsA} × ${colsB}.`;
+                } else if (op === 'identity') {
+                    // A · I = A (per definició de matriu identitat I de mida colsA × colsA)
+                    result = A.map((row) => row.slice());
+                    explanationEl.textContent = `Multiplicació per la matriu identitat I (${colsA} × ${colsA}): tots els píxels es conserven exactament iguals (A · I = A).`;
+                } else if (op === 'transpose') {
+                    result = new Array(colsA);
+                    for (let c = 0; c < colsA; c++) {
+                        const row = new Array(rowsA);
+                        for (let r = 0; r < rowsA; r++) {
+                            row[r] = A[r][c];
+                        }
+                        result[c] = row;
+                    }
+                    explanationEl.textContent = `Matriu transposada (Aᵗ): s'intercanvien files i columnes (${rowsA} × ${colsA} → ${colsA} × ${rowsA}), girant la imatge en mirall diagonal.`;
+                } else if (op === 'inverse') {
+                    if (rowsA !== colsA) {
+                        throw new Error(`La inversa només es pot calcular en matrius quadrades; actualment A és ${rowsA} × ${colsA}. Desactiva "Mantenir proporció" a la Pestanya 1 o fes servir una matriu quadrada.`);
+                    }
+                    result = computeInverse(A);
+                    const det = computeDeterminant(A);
+                    explanationEl.textContent = `Matriu inversa (A⁻¹) d'una matriu ${rowsA} × ${colsA} amb determinant det(A) = ${det}.`;
+                }
+
+                lastResultMatrix = result;
+                dimsBadge.textContent = `${result.length} × ${result[0].length}`;
+                resultTextEl.value = formatMatrixForDisplay(result);
+                paintMatrixToCanvas(resultCanvas, result, 'clamp', 240);
+            } catch (err) {
+                lastResultMatrix = null;
+                dimsBadge.textContent = '';
+                resultTextEl.value = `Avís: ${err.message}`;
+                explanationEl.textContent = err.message;
+            }
+        }
+
+        // Copia la matriu resultant completa
+        function copyLastResultMatrix() {
+            if (!lastResultMatrix) {
+                showBanner('No hi ha cap resultat numèric vàlid per copiar.', 'error');
+                return;
+            }
+            copyStringToClipboard(
+                formatMatrixFull(lastResultMatrix),
+                `Matriu resultant (${lastResultMatrix.length} × ${lastResultMatrix[0].length}) copiada al porta-retalls.`
+            );
+        }
+
+        // Usa la matriu resultant com a nova Matriu A
+        function useResultAsMatrixA() {
+            if (!lastResultMatrix) {
+                showBanner('No hi ha un resultat numèric vàlid per passar a Matriu A.', 'error');
+                return;
+            }
+            const clamped = lastResultMatrix.map((row) => row.map((v) => clampByte(v)));
+            setOpMatrixA(clamped);
+            runOperation(currentOperation);
+            showBanner('El resultat s’ha establert com a nova Matriu A.', 'success');
+        }
+
+        // Envia la matriu resultant completa a la Pestanya 3
+        function sendResultToTab3() {
+            if (!lastResultMatrix) {
+                showBanner('Cal tenir una matriu resultant vàlida abans d’enviar-la.', 'error');
+                return;
+            }
+            tab3Matrix = lastResultMatrix.map((row) => row.slice());
+            tab3ModeHighRes = isLargeMatrix(tab3Matrix);
+
+            const textarea = document.getElementById('matrix-to-image-input');
+            textarea.value = formatMatrixForDisplay(tab3Matrix);
+            textarea.readOnly = tab3ModeHighRes;
+
+            const note = document.getElementById('tab3-mode-note');
+            if (tab3ModeHighRes) {
+                note.innerHTML = `<strong>Mode alta resolució (${tab3Matrix.length} × ${tab3Matrix[0].length}):</strong> S'està renderitzant la matriu completa enviada des d'Operacions. Prem <em>Carregar exemple 8×8</em> si vols editar números manualment.`;
+            } else {
+                note.innerHTML = `<strong>Com funciona:</strong> Llegeix cada fila i columna de la matriu i pinta cada cel·la com un píxel en escala de grisos.`;
+            }
+
+            switchTab(3);
+            showBanner(`Matriu (${tab3Matrix.length} × ${tab3Matrix[0].length}) enviada a Matriu → Imatge.`, 'success');
+        }
+
+        // Quan l'usuari escriu manualment a la Pestanya 3
+        function onManualMatrixInputTab3() {
+            if (tab3ModeHighRes) return;
+            tab3Matrix = null;
+            renderMatrixToImageTab3();
+        }
+
+        // Dibuixa la matriu de la Pestanya 3 sobre el canvas gran
+        function renderMatrixToImageTab3() {
+            const inputEl = document.getElementById('matrix-to-image-input');
+            const canvas = document.getElementById('output-canvas-3');
+            const mode = document.getElementById('scale-mode').value;
+            const dimsLabel = document.getElementById('tab3-dims-label');
+
+            try {
+                const matrix = (tab3ModeHighRes && tab3Matrix) ? tab3Matrix : parseMatrixText(inputEl.value);
+                dimsLabel.textContent = `Dimensió: ${matrix.length} × ${matrix[0].length} px`;
+                paintMatrixToCanvas(canvas, matrix, mode, 300);
+            } catch (err) {
+                dimsLabel.textContent = 'Format no vàlid';
+            }
+        }
+
+        // Carrega un exemple editable 8x8 a la Pestanya 3
+        function loadDemoMatrixToImage() {
+            const demo = [
+                [0, 32, 64, 96, 128, 160, 192, 255],
+                [255, 192, 160, 128, 96, 64, 32, 0],
+                [20, 20, 240, 240, 240, 240, 20, 20],
+                [20, 20, 240, 40, 40, 240, 20, 20],
+                [20, 20, 240, 40, 40, 240, 20, 20],
+                [20, 20, 240, 240, 240, 240, 20, 20],
+                [40, 80, 120, 160, 200, 220, 240, 255],
+                [255, 220, 180, 140, 100, 60, 20, 0]
+            ];
+            tab3Matrix = null;
+            tab3ModeHighRes = false;
+            const textarea = document.getElementById('matrix-to-image-input');
+            textarea.readOnly = false;
+            textarea.value = formatMatrixFull(demo);
+            document.getElementById('tab3-mode-note').innerHTML = `<strong>Com funciona:</strong> Llegeix cada fila i columna de la matriu i pinta cada cel·la com un píxel en escala de grisos.`;
+            renderMatrixToImageTab3();
+            showBanner('Exemple 8 × 8 carregat a la secció Matriu → Imatge.', 'info');
+        }
+
+        // Inicialització en carregar la pàgina
+        window.addEventListener('DOMContentLoaded', () => {
+            reprocessImageA();
+            setOpMatrixA(currentMatrixA.map((row) => row.slice()));
+            fillMatchingMatrixB(true);
+            updateDimsBadges();
+            runOperation('add');
+            renderMatrixToImageTab3();
+        });
+    </script>
+</body>
+</html>
